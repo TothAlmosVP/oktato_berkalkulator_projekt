@@ -5,6 +5,10 @@
     {
       "AbsoluteMoniker": "D:0:0:{8403EA98-B290-2B51-EF1E-B043B22C697E}|excel-projekt.csproj|c:\\users\\paras\\onedrive\\asztali g\u00E9p\\tan-ri-excel-projekt\\excel-projekt\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{8403EA98-B290-2B51-EF1E-B043B22C697E}|excel-projekt.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8403EA98-B290-2B51-EF1E-B043B22C697E}|excel-projekt.csproj|c:\\users\\paras\\onedrive\\asztali g\u00E9p\\tan-ri-excel-projekt\\excel-projekt\\beolvas.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{8403EA98-B290-2B51-EF1E-B043B22C697E}|excel-projekt.csproj|solutionrelative:beolvas.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -24,9 +28,23 @@
               "RelativeDocumentMoniker": "Program.cs",
               "ToolTip": "C:\\Users\\paras\\OneDrive\\Asztali g\u00E9p\\tan-ri-excel-projekt\\excel-projekt\\Program.cs",
               "RelativeToolTip": "Program.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAADQAAAAAAAAAAAAgwAoAAAAaAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-08T08:16:50.115Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "beolvas.cs",
+              "DocumentMoniker": "C:\\Users\\paras\\OneDrive\\Asztali g\u00E9p\\tan-ri-excel-projekt\\excel-projekt\\beolvas.cs",
+              "RelativeDocumentMoniker": "beolvas.cs",
+              "ToolTip": "C:\\Users\\paras\\OneDrive\\Asztali g\u00E9p\\tan-ri-excel-projekt\\excel-projekt\\beolvas.cs",
+              "RelativeToolTip": "beolvas.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-13T11:43:26.916Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             }
