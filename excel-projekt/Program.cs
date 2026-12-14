@@ -51,34 +51,6 @@ namespace Foprogram
 
             }
 
-            var dT = new DataTable();
-            dT.Columns.Add("Oktató neve", typeof(string));
-            dT.Columns.Add("Osztály és csoport", typeof(string));
-            dT.Columns.Add("Tantárgy (téma)", typeof(string));
-            dT.Columns.Add("ellátott órák száma", typeof(int));
-            dT.Columns.Add("Időpontja", typeof(string));
-
-            var tanarOrai = orak.Where(o => o.Nev == tanarnev).ToList();
-            if (tanarOrai != null)
-            {
-                foreach (var osztaly in tanarOrai.GroupBy(o => o.Osztaly))
-                {
-                    Console.WriteLine(osztaly.Key);
-
-                    foreach (var targy in osztaly.GroupBy(o => o.Tantargy))
-                    {
-                        Console.WriteLine(targy.Key);
-                        Console.WriteLine(targy.Count());        // havi óraszám
-
-                        foreach (var nap in targy.GroupBy(o => o.Datum.Date))
-                        {
-                            Console.WriteLine($"{nap.Key:yyyy.MM.dd} {nap.Count()} óra");
-                        }
-                    }
-                }
-                int osszesOra = tanarOrai.Count();
-                lap.Cell("B4").Value = $"{tanarnev}";
-            }
             // Kimeneti fájl kinézete föntről lefelé
 
             lap.Range("B1:E1").Merge();
@@ -102,17 +74,62 @@ namespace Foprogram
 
             // tartalom
 
-            dT.Rows.Add();
+            var dT = new DataTable();
+            dT.Columns.Add("Oktató neve", typeof(string));
+            dT.Columns.Add("Osztály és csoport", typeof(string));
+            dT.Columns.Add("Tantárgy (téma)", typeof(string));
+            dT.Columns.Add("ellátott órák száma", typeof(int));
+            dT.Columns.Add("Időpontja", typeof(string));
 
-            lap.Cell("A8").InsertData(dT);
+            var tanarOrai = orak.Where(o => o.Nev == tanarnev).ToList();
+
+            int szam = 8;
+            int osztszam = 8;
+            List<string> idopont = new();
+
+            if (tanarOrai != null)
+            {
+                
+                lap.Cell("A8").Value = "tanarnev";
+                foreach (var osztaly in tanarOrai.GroupBy(o => o.Osztaly))
+                {
+                    lap.Cell($"B{szam}").Value = osztaly.Key;
+                    szam++;
+
+                    Console.WriteLine(osztaly.Key);
+
+                    foreach (var targy in osztaly.GroupBy(o => o.Tantargy))
+                    {
+                        Console.WriteLine(targy.Key);
+                        Console.WriteLine(targy.Count());        // havi óraszám
+
+                        lap.Cell($"C{osztszam}").Value = targy.Key;
+                        lap.Cell($"D{osztszam}").Value = targy.Count();
+
+                        osztszam++;
+
+                        foreach (var nap in targy.GroupBy(o => o.Datum.Date))
+                        {
+                            Console.WriteLine($"{nap.Key:yyyy.MM.dd} {nap.Count()} óra");
+                            lap.Cell($"E{osztszam}").Value += $"{nap.Key:yyyy.MM.dd} {nap.Count()} óra\n";
+                        }
+                    }
+                }
+                //lap.Range($"A8:A{}").Merge();
+
+                int osszesOra = tanarOrai.Count();
+                lap.Cell("B4").Value = $"{tanarnev}";
+            }
+
+            //lap.Cell("A8").InsertData(dT);
 
             //összegzés 
-            lap.Range("A11:C11").Merge();
-            lap.Cell("A11").Value = "Összesen\t\t";
-            lap.Cell("D12").FormulaA1 = "SUM(D8:D10)";
-            lap.Range("A12:C12").Merge();
-            lap.Cell("A12").Value = $"Kifizetendő bruttó összeg (összes óra * xxxx Ft/óra)\t\t";
-            lap.Cell("D12").Value = "számolt összeg";
+            lap.Range($"A{szam+1}:C{szam+1}").Merge();
+            lap.Cell($"A{szam + 1}").Value = "Összesen\t\t";
+            lap.Cell($"D{szam + 1}").FormulaA1 = "SUM(D8:D10)";
+            lap.Range($"A{szam + 2}:C{szam + 2}").Merge();
+            lap.Cell($"A{szam + 2}").Value = $"Kifizetendő bruttó összeg (összes óra * xxxx Ft/óra)\t\t";
+            lap.Cell($"D{szam + 2}").Value = "számolt összeg";
         }
 
         public static void Atir()
