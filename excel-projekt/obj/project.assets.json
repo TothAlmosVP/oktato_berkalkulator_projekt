@@ -297,24 +297,19 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\b4totalm\\.nuget\\packages\\": {},
-    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
+    "C:\\Users\\paras\\.nuget\\packages\\": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\b4totalm\\Desktop\\oktato_berkalkulator_projekt\\excel-projekt\\excel-projekt.csproj",
+      "projectUniqueName": "C:\\Users\\paras\\OneDrive\\Asztali gép\\oktato_berkalkulator_projekt\\excel-projekt\\excel-projekt.csproj",
       "projectName": "excel-projekt",
-      "projectPath": "C:\\Users\\b4totalm\\Desktop\\oktato_berkalkulator_projekt\\excel-projekt\\excel-projekt.csproj",
-      "packagesPath": "C:\\Users\\b4totalm\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\b4totalm\\Desktop\\oktato_berkalkulator_projekt\\excel-projekt\\obj\\",
+      "projectPath": "C:\\Users\\paras\\OneDrive\\Asztali gép\\oktato_berkalkulator_projekt\\excel-projekt\\excel-projekt.csproj",
+      "packagesPath": "C:\\Users\\paras\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\paras\\OneDrive\\Asztali gép\\oktato_berkalkulator_projekt\\excel-projekt\\obj\\",
       "projectStyle": "PackageReference",
-      "fallbackFolders": [
-        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
-      ],
       "configFilePaths": [
-        "C:\\Users\\b4totalm\\AppData\\Roaming\\NuGet\\NuGet.Config",
-        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Users\\paras\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
@@ -322,7 +317,6 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
@@ -342,7 +336,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
       "net10.0": {
@@ -370,7 +364,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.403/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

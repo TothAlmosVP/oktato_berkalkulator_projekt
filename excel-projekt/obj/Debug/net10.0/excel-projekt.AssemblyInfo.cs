@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("excel-projekt")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3853c48177bbb0750c72574981a7258e1d3e54df")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5479513b131cd92569eb1e2be79353dbddaa0180")]
 [assembly: System.Reflection.AssemblyProductAttribute("excel-projekt")]
 [assembly: System.Reflection.AssemblyTitleAttribute("excel-projekt")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

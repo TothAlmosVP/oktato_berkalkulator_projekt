@@ -13,9 +13,12 @@ namespace Foprogram
             Console.Write("Az olvasandó fájl teljes neve: ");
             string fajlnev = Console.ReadLine();
 
+            Console.WriteLine("A gép gondolkodik...");
+
             var orak = new List<Ora>();
             using var wb = new XLWorkbook($"{fajlnev}");
-            var lap = wb.Worksheet(1);
+            using var kimenet = new XLWorkbook();
+            var lap = kimenet.Worksheets.Add("BR");
 
             foreach (var sor in wb.Worksheet(1).RowsUsed().Skip(1))
             {
@@ -32,31 +35,33 @@ namespace Foprogram
                     orak.Add(ora);
                 }
             }
-            Console.WriteLine("\nA beolvasás megtörtént!\n");
+            Console.WriteLine("\nSikeres beolvasás!\n");
             Console.Write("Egy kiválasztott tanár teljes neve: ");
             string tanarnev = Console.ReadLine();
 
-            foreach (var itt in orak)
+            if (!orak.Any(o => o.Nev == tanarnev))
             {
-                //Console.WriteLine($"{ora.Datum:yyyy.MM.dd} | {ora.Nev} | {ora.Osztaly} | {ora.Tantargy}");
-                if (tanarnev == itt.Nev)
-                {
-                    break;
-                }
-                else
-                {
-                    Console.WriteLine("\nIlyen név nem található!\n");
-                    break;
-                }
-
+                Console.WriteLine("\nIlyen név nem található!\n");
+                return;
             }
+            var tanarOrai = orak.Where(o => o.Nev == tanarnev).ToList();
+            
+            var elsoOra = tanarOrai[0].Datum;
+            var hu = new System.Globalization.CultureInfo("hu-HU");
+            string honap = elsoOra.ToString("MMMM", hu);            
+            string rovid = honap.Substring(0, 3).ToUpper() + ".";   
+
+            lap.Cell("A2").Value = $"A {elsoOra.Year}. {honap} hónap során\na felnőttek oktatásában\nmegtartott tanítási órák kimutatása";
+            lap.Cell("D6").Value = rovid;
 
             // Kimeneti fájl kinézete föntről lefelé
 
             lap.Range("B1:E1").Merge();
-            lap.Cell("B1").Value = "Szegedi SZC Vasvári Pál Gazdasági és Informatikai Technikum\r\n*  6722 Szeged, Gutenberg u. 11.      : e-mail: info@vasvari.org\r\n(  62/ 425-322; 426-202; 420-181      OM azonosító: 203052/010\t\t\t";
+            lap.Cell("B1").Value = "Szegedi SZC Vasvári Pál Gazdasági és Informatikai Technikum\r\n*  6722 Szeged, Gutenberg u. 11.      : e-mail: info@vasvari.org\r\n(  62/ 425-322; 426-202; 420-181      OM azonosító: 203052/010";
+            lap.Cell("B1").Style.Alignment.WrapText = true;
             lap.Range("A2:E2").Merge();
-            lap.Cell("A2").Value = "A 2026. november hónap során\r\na felnőttek oktatásában\r\nmegtartott tanítási órák kimutatása \t\t\t\t";
+            lap.Cell("A2").Value = "A 2026. november hónap során\r\na felnőttek oktatásában\r\nmegtartott tanítási órák kimutatása";
+            lap.Cell("A2").Style.Alignment.WrapText = true;
 
             lap.Cell("A4").Value = "Név:";
             
@@ -64,77 +69,60 @@ namespace Foprogram
             lap.Range("A6:A7").Merge();
             lap.Cell("A6").Value = "Oktató neve";
             lap.Range("B6:B7").Merge();
-            lap.Cell("B6").Value = "Osztály és csoport";
+            lap.Cell("B6").Value = "Osztály\n és csoport";
             lap.Range("C6:C7").Merge();
             lap.Cell("C6").Value = "Tantárgy (téma)";
-            lap.Range("D6:D7").Merge();
-            lap.Cell("D6").Value = "ellátott órák száma";
+            lap.Cell("D6").Value = "NOV.";
+            lap.Cell("D7").Value = "ellátott órák száma";
             lap.Range("E6:E7").Merge();
             lap.Cell("E6").Value = "Időpontja";
 
             // tartalom
 
-            var dT = new DataTable();
-            dT.Columns.Add("Oktató neve", typeof(string));
-            dT.Columns.Add("Osztály és csoport", typeof(string));
-            dT.Columns.Add("Tantárgy (téma)", typeof(string));
-            dT.Columns.Add("ellátott órák száma", typeof(int));
-            dT.Columns.Add("Időpontja", typeof(string));
+            int kSor = 8;
 
-            var tanarOrai = orak.Where(o => o.Nev == tanarnev).ToList();
+            lap.Cell("B4").Value = tanarnev.ToUpper();
 
-            int szam = 8;
-            int osztszam = 8;
-            List<string> idopont = new();
-
-            if (tanarOrai != null)
+            foreach (var osztaly in tanarOrai.GroupBy(o => o.Osztaly))
             {
-                
-                lap.Cell("A8").Value = "tanarnev";
-                foreach (var osztaly in tanarOrai.GroupBy(o => o.Osztaly))
+                foreach (var targy in osztaly.GroupBy(o => o.Tantargy))
                 {
-                    lap.Cell($"B{szam}").Value = osztaly.Key;
-                    szam++;
+                    List<string> idopont = new();
 
-                    Console.WriteLine(osztaly.Key);
-
-                    foreach (var targy in osztaly.GroupBy(o => o.Tantargy))
+                    foreach (var nap in targy.GroupBy(o => o.Datum.Date))
                     {
-                        Console.WriteLine(targy.Key);
-                        Console.WriteLine(targy.Count());        // havi óraszám
-
-                        lap.Cell($"C{osztszam}").Value = targy.Key;
-                        lap.Cell($"D{osztszam}").Value = targy.Count();
-
-                        osztszam++;
-
-                        foreach (var nap in targy.GroupBy(o => o.Datum.Date))
-                        {
-                            Console.WriteLine($"{nap.Key:yyyy.MM.dd} {nap.Count()} óra");
-                            lap.Cell($"E{osztszam}").Value += $"{nap.Key:yyyy.MM.dd} {nap.Count()} óra\n";
-                        }
+                        idopont.Add($"{nap.Key:yyyy.MM.dd} {nap.Count()} óra");
                     }
-                }
-                //lap.Range($"A8:A{}").Merge();
 
-                int osszesOra = tanarOrai.Count();
-                lap.Cell("B4").Value = $"{tanarnev}";
+                    lap.Cell($"B{kSor}").Value = osztaly.Key;
+                    lap.Cell($"C{kSor}").Value = targy.Key;
+                    lap.Cell($"D{kSor}").Value = targy.Count();
+                    lap.Cell($"E{kSor}").Value = string.Join("\n", idopont);
+                    lap.Cell($"E{kSor}").Style.Alignment.WrapText = true;
+
+                    lap.Row(kSor).Height = Math.Min(Math.Max(idopont.Count * 17, 35), 409);
+
+                    kSor++;
+                }
             }
 
-            //lap.Cell("A8").InsertData(dT);
+            if (kSor - 1 > 8)
+            {
+                lap.Range($"A8:A{kSor - 1}").Merge();
+            }
+            lap.Cell("A8").Value = tanarnev;
 
-            //összegzés 
-            lap.Range($"A{szam+1}:C{szam+1}").Merge();
-            lap.Cell($"A{szam + 1}").Value = "Összesen\t\t";
-            lap.Cell($"D{szam + 1}").FormulaA1 = "SUM(D8:D10)";
-            lap.Range($"A{szam + 2}:C{szam + 2}").Merge();
-            lap.Cell($"A{szam + 2}").Value = $"Kifizetendő bruttó összeg (összes óra * xxxx Ft/óra)\t\t";
-            lap.Cell($"D{szam + 2}").Value = "számolt összeg";
-        }
+            // összegzés
+            lap.Range($"A{kSor}:C{kSor}").Merge();
+            lap.Cell($"A{kSor}").Value = "Összesen";
+            lap.Cell($"D{kSor}").FormulaA1 = $"SUM(D8:D{kSor - 1})";
 
-        public static void Atir()
-        {
-            
+            lap.Range($"A{kSor + 1}:C{kSor + 1}").Merge();
+            lap.Cell($"A{kSor + 1}").Value = "Kifizetendő bruttó összeg (összes óra * xxxx Ft/óra)";
+            lap.Cell($"D{kSor + 1}").Value = "számolt összeg";
+
+            kimenet.SaveAs($"Elszamololap_{tanarnev.Replace(" ","_")}.xlsx");
+            Console.WriteLine($"\nA fájlt elmentettük Elszamololap_{tanarnev.Replace(" ","_")}.xlsx néven, a programot bezárhatja.\n");
         }
 
     }
@@ -152,10 +140,6 @@ namespace Foprogram
         //    this.Osztaly = Osztaly;
         //    this.Tantargy = Tantargy;
         //}
-    }
-    class Kimenet
-    {
-
     }
 }
 
