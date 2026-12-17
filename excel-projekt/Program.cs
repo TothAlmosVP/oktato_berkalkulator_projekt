@@ -3,13 +3,13 @@ using System.Data;
 using Foprogram;
 //using excel_projekt;
 
-
 namespace Foprogram
 {
     class Program
     {
         static void Main()
         {
+            Console.WriteLine("-----------\nÜdvözöllek!\n-----------\n");
             Console.Write("Az olvasandó fájl teljes neve: ");
             string fajlnev = Console.ReadLine();
 
@@ -44,6 +44,14 @@ namespace Foprogram
                 Console.WriteLine("\nIlyen név nem található!\n");
                 return;
             }
+
+            Console.Write("Óradíj (Ft/óra): ");
+            if (!int.TryParse(Console.ReadLine(), out int oradij) || oradij < 0)
+            {
+                Console.WriteLine("\nÉrvénytelen óradíj!\n");
+                return;
+            }
+
             var tanarOrai = orak.Where(o => o.Nev == tanarnev).ToList();
             
             var elsoOra = tanarOrai[0].Datum;
@@ -51,8 +59,7 @@ namespace Foprogram
             string honap = elsoOra.ToString("MMMM", hu);            
             string rovid = honap.Substring(0, 3).ToUpper() + ".";   
 
-            lap.Cell("A2").Value = $"A {elsoOra.Year}. {honap} hónap során\na felnőttek oktatásában\nmegtartott tanítási órák kimutatása";
-            lap.Cell("D6").Value = rovid;
+  
 
             // Kimeneti fájl kinézete föntről lefelé
 
@@ -60,22 +67,31 @@ namespace Foprogram
             lap.Cell("B1").Value = "Szegedi SZC Vasvári Pál Gazdasági és Informatikai Technikum\r\n*  6722 Szeged, Gutenberg u. 11.      : e-mail: info@vasvari.org\r\n(  62/ 425-322; 426-202; 420-181      OM azonosító: 203052/010";
             lap.Cell("B1").Style.Alignment.WrapText = true;
             lap.Range("A2:E2").Merge();
-            lap.Cell("A2").Value = "A 2026. november hónap során\r\na felnőttek oktatásában\r\nmegtartott tanítási órák kimutatása";
+            lap.Cell("A2").Value = $"A {elsoOra.Year}. {honap} hónap során\na felnőttek oktatásában\nmegtartott tanítási órák kimutatása";
+ 
             lap.Cell("A2").Style.Alignment.WrapText = true;
 
             lap.Cell("A4").Value = "Név:";
             
-            // címsor
+            // fejléc
             lap.Range("A6:A7").Merge();
             lap.Cell("A6").Value = "Oktató neve";
             lap.Range("B6:B7").Merge();
             lap.Cell("B6").Value = "Osztály\n és csoport";
             lap.Range("C6:C7").Merge();
             lap.Cell("C6").Value = "Tantárgy (téma)";
-            lap.Cell("D6").Value = "NOV.";
+            lap.Cell("D6").Value = rovid;
             lap.Cell("D7").Value = "ellátott órák száma";
             lap.Range("E6:E7").Merge();
             lap.Cell("E6").Value = "Időpontja";
+
+            var fejlec = lap.Range("A6:E7");
+            fejlec.Style.Fill.BackgroundColor = XLColor.FromHtml("#F09876");
+            fejlec.Style.Font.Bold = true;
+            fejlec.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            fejlec.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            fejlec.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+            fejlec.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
 
             // tartalom
 
@@ -118,8 +134,21 @@ namespace Foprogram
             lap.Cell($"D{kSor}").FormulaA1 = $"SUM(D8:D{kSor - 1})";
 
             lap.Range($"A{kSor + 1}:C{kSor + 1}").Merge();
-            lap.Cell($"A{kSor + 1}").Value = "Kifizetendő bruttó összeg (összes óra * xxxx Ft/óra)";
-            lap.Cell($"D{kSor + 1}").Value = "számolt összeg";
+            lap.Cell($"A{kSor + 1}").Value = $"Kifizetendő bruttó összeg (összes óra * {oradij} Ft/óra)";
+            lap.Cell($"D{kSor + 1}").FormulaA1 = $"=D{kSor}*{oradij}";
+            lap.Cell($"D{kSor + 1}").Style.NumberFormat.Format = "#,##0\" Ft\"";
+
+            int alairasSor = kSor + 8; // a mintában a táblázat vége 12, az aláírás 19–20. sor környékén van
+            lap.Range($"D{alairasSor}:E{alairasSor}").Merge();
+            lap.Cell($"D{alairasSor}").Value = "név";
+            lap.Cell($"D{alairasSor}").Style.Border.TopBorder = XLBorderStyleValues.Thin;
+            lap.Cell($"E{alairasSor}").Style.Border.TopBorder = XLBorderStyleValues.Thin;
+
+            lap.Range($"D{alairasSor + 1}:E{alairasSor + 1}").Merge();
+            lap.Cell($"D{alairasSor + 1}").Value = "igazgató";
+
+            lap.Cell($"D{alairasSor}").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            lap.Cell($"D{alairasSor + 1}").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
 
             kimenet.SaveAs($"Elszamololap_{tanarnev.Replace(" ","_")}.xlsx");
             Console.WriteLine($"\nA fájlt elmentettük Elszamololap_{tanarnev.Replace(" ","_")}.xlsx néven, a programot bezárhatja.\n");
@@ -132,31 +161,5 @@ namespace Foprogram
         public string Nev { get; set; } = "";
         public string Osztaly { get; set; } = "";
         public string Tantargy { get; set; } = "";
-
-        //public Ora(DateTime Datum, string Nev, string Osztaly, string Tantargy)
-        //{
-        //    this.Datum = Datum;
-        //    this.Nev = Nev;
-        //    this.Osztaly = Osztaly;
-        //    this.Tantargy = Tantargy;
-        //}
     }
 }
-
-
-//string tanar = Console.ReadLine();
-//// új munkalap
-//var worksheet = wb.Worksheets.Add("Tanár");
-
-
-//worksheet.Cell("A3").Value = "Név:";
-//worksheet.Cell("B3").Value = "Pityi Palkó";
-
-//worksheet.Cell("A5").Value = "Oktató neve";
-//worksheet.Cell("B5").Value = "Osztály és csoport";
-//worksheet.Cell("C5").Value = "Tantárgy";
-//worksheet.Cell("D5").Value = "ellátott órák száma";
-//worksheet.Cell("E5").Value = "Időpontja";
-
-//var filename = $"{tanarnev}.xlsx";
-//workbook.SaveAs(filename);
